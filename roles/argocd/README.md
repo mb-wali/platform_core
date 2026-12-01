@@ -39,4 +39,14 @@ argocd_repositories_gitlab_username: "project_xxxxx_bot"
 argocd_repositories_gitlab_token: "glpat-xxxxxxxxxxxxxxxx"
 ```
 
+
 **Important:** Use the username GitLab generates for the project access token, not your personal GitLab username.
+
+For a Project Access Token, GitLab automatically creates a bot user associated with the project.
+
+You can find its username here:
+
+1. Open your GitLab project: `tugraz-rdm/argocd-deployments`.
+2. Go to **Manage → Members** (in some GitLab versions, **Project information → Members**).
+3. Look for a bot account named something like `project_123_bot`.
+4. Its username is what you need for `GITLAB_USERNAME`.
