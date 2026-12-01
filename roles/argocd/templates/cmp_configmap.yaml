@@ -363,7 +363,7 @@ data:
               fail "Values directory not found: $VALUES_DIR"
 
             # ------------------------------------------
-            # Process multiple values files
+            # Prepare external Helm values
             # ------------------------------------------
 
             IFS=',' read -r -a FILES <<< "$VALUES_FILES"
@@ -373,6 +373,7 @@ data:
 
             for FILE in "${FILES[@]}"; do
 
+              # Trim whitespace
               FILE="${FILE#"${FILE%%[![:space:]]*}"}"
               FILE="${FILE%"${FILE##*[![:space:]]}"}"
 
@@ -387,17 +388,14 @@ data:
               [[ -f "$SOURCE_FILE" ]] ||
                 fail "Values file not found: $FILE"
 
-              PROCESSED_FILE="$PROCESSED_DIR/$FILE"
+              log "Using external Helm values: $FILE"
 
-              mkdir -p "$(dirname "$PROCESSED_FILE")"
+              # IMPORTANT:
+              # Do NOT run AVP against Helm values files.
+              # They are not Kubernetes manifests.
+              # AVP will process the rendered Kubernetes manifests later.
 
-              log "Resolving Vault placeholders: $FILE"
-
-              argocd-vault-plugin generate - \
-                < "$SOURCE_FILE" \
-                > "$PROCESSED_FILE"
-
-              HELM_ARGS+=(-f "$PROCESSED_FILE")
+              HELM_ARGS+=(-f "$SOURCE_FILE")
 
               FILE_INDEX=$((FILE_INDEX + 1))
 
@@ -407,7 +405,62 @@ data:
               fail "No Helm values files configured"
 
             # ------------------------------------------
-            # Helm rendering + final AVP processing
+            # Helm rendering + AVP processing
+            # ------------------------------------------
+
+            log "Rendering Helm chart: $ARGOCD_APP_NAME"
+
+            helm template "$ARGOCD_APP_NAME" . \
+              --namespace "$ARGOCD_APP_NAMESPACE" \
+              --include-crds \
+              "${HELM_ARGS[@]}" |
+              argocd-vault-plugin generate -
+
+            log "Rendering completed successfully"
+            # ------------------------------------------
+            # Prepare external Helm values
+            # ------------------------------------------
+
+            IFS=',' read -r -a FILES <<< "$VALUES_FILES"
+
+            HELM_ARGS=()
+            FILE_INDEX=0
+
+            for FILE in "${FILES[@]}"; do
+
+              # Trim whitespace
+              FILE="${FILE#"${FILE%%[![:space:]]*}"}"
+              FILE="${FILE%"${FILE##*[![:space:]]}"}"
+
+              [[ -n "$FILE" ]] ||
+                fail "Empty entry in HELM_VALUES_FILES"
+
+              validate_relative_path "$FILE" ||
+                fail "Invalid values file path: $FILE"
+
+              SOURCE_FILE="$VALUES_PATH/$FILE"
+
+              [[ -f "$SOURCE_FILE" ]] ||
+                fail "Values file not found: $FILE"
+
+              log "Using external Helm values: $FILE"
+
+              # IMPORTANT:
+              # Do NOT run AVP against Helm values files.
+              # They are not Kubernetes manifests.
+              # AVP will process the rendered Kubernetes manifests later.
+
+              HELM_ARGS+=(-f "$SOURCE_FILE")
+
+              FILE_INDEX=$((FILE_INDEX + 1))
+
+            done
+
+            (( FILE_INDEX > 0 )) ||
+              fail "No Helm values files configured"
+
+            # ------------------------------------------
+            # Helm rendering + AVP processing
             # ------------------------------------------
 
             log "Rendering Helm chart: $ARGOCD_APP_NAME"
