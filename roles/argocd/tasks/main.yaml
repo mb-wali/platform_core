@@ -36,7 +36,8 @@
 
 
 ########################################
-############# ArgoCD repository
+############# ArgoCD repositories
+#### Create repository for argocd and use this secret for AVP plugin also
 ########################################
 - name: Create required github app credentials
   kubernetes.core.k8s:
@@ -59,6 +60,30 @@
         url: "{{ argocd_repositories_default_url | b64encode }}"
         githubAppPrivateKey: "{{ argocd_repositories_default_privateKey }}"
         # project: dev  # or specific project
+  no_log: true
+
+- name: Create required gitlab credentials
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        annotations:
+          managed-by: argocd.argoproj.io
+        labels:
+          argocd.argoproj.io/secret-type: repository
+        name: "{{ argocd_gitlab_auth_secret }}"
+        namespace: argocd
+      type: Opaque
+      data:
+        username: "{{ argocd_repositories_gitlab_username | b64encode }}"
+        password: "{{ argocd_repositories_gitlab_token | b64encode }}"
+        token: "{{ argocd_repositories_gitlab_token | b64encode }}"
+        type: "{{ argocd_repositories_default_type | b64encode }}"
+        url: "{{ argocd_repositories_gitlab_url | b64encode }}"
+  no_log: true
+
 
 ########################################
 ############# END ArgoCD repository

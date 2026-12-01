@@ -4,17 +4,19 @@ metadata:
   name: cmp-plugin
   namespace: "{{ argocd_namespace }}"
 data:
+
+  # ==========================================
+  # Kustomize + AVP
+  # ==========================================
   avp-kustomize.yaml: |
-    ---
     apiVersion: argoproj.io/v1alpha1
     kind: ConfigManagementPlugin
     metadata:
       name: argocd-vault-plugin-kustomize
     spec:
       allowConcurrency: true
+      lockRepo: false
 
-      # Note: this command is run _before_ anything is done, therefore the logic is to check
-      # if this looks like a Kustomize bundle
       discover:
         find:
           command:
@@ -25,105 +27,395 @@ data:
 
       generate:
         command:
-          - sh
-          - "-c"
-          - "kustomize build . | argocd-vault-plugin generate -"
+          - bash
+          - -c
+          - |
+            set -euo pipefail
 
-      lockRepo: false
+            kustomize build . |
+              argocd-vault-plugin generate -
+
+  # ==========================================
+  # Plain YAML + AVP
+  # ==========================================
   avp.yaml: |
     apiVersion: argoproj.io/v1alpha1
     kind: ConfigManagementPlugin
-    metadata: 
+    metadata:
       name: argocd-vault-plugin
-    spec: 
+    spec:
       allowConcurrency: true
+      lockRepo: false
 
-      discover: 
-        find: 
-          command: 
-            - sh
-            - "-c"
-            - "find . -name '*.yaml' | xargs -I {} grep \"<path\\|avp\\.kubernetes\\.io\" {} | grep ."
-
-      generate: 
-        command: 
+      generate:
+        command:
           - argocd-vault-plugin
           - generate
-          - "."
+          - .
 
-      lockRepo: false
+  # ==========================================
+  # Helm + inline values
+  # ==========================================
   avp-helm-inline-values.yaml: |
-    ---
     apiVersion: argoproj.io/v1alpha1
     kind: ConfigManagementPlugin
     metadata:
       name: argocd-vault-plugin-helm-inline
     spec:
       allowConcurrency: true
+      lockRepo: false
 
       discover:
         find:
           command:
-            - sh
-            - "-c"
-            - "find . -name 'Chart.yaml'"
+            - find
+            - "."
+            - -name
+            - Chart.yaml
 
-      # Inline Helm values via env var HELM_VALUES
+      init:
+        command:
+          - bash
+          - -c
+          - |
+            set -euo pipefail
+            helm dependency build .
+
       generate:
         command:
           - bash
-          - "-c"
+          - -c
           - |
-            helm dependency build . >/dev/null 2>&1 || true
-            helm template $ARGOCD_APP_NAME -n $ARGOCD_APP_NAMESPACE -f <(echo "$ARGOCD_ENV_HELM_VALUES") . |
-            argocd-vault-plugin generate -
+            set -euo pipefail
 
-      lockRepo: false
+            helm template "$ARGOCD_APP_NAME" . \
+              --namespace "$ARGOCD_APP_NAMESPACE" \
+              --include-crds \
+              -f <(printf '%s' "$ARGOCD_ENV_HELM_VALUES") |
+              argocd-vault-plugin generate -
+
+  # ==========================================
+  # Helm + external Git values
+  # ==========================================
   avp-helm-files.yaml: |
-    ---
     apiVersion: argoproj.io/v1alpha1
     kind: ConfigManagementPlugin
     metadata:
       name: argocd-vault-plugin-helm-files
     spec:
       allowConcurrency: true
+      lockRepo: false
 
       discover:
         find:
           command:
-            - sh
-            - "-c"
-            - "find . -name 'Chart.yaml'"
+            - bash
+            - -c
+            - |
+              find . -name Chart.yaml -print -quit
 
-      # helm values via private git repo using SSH authentication
+      init:
+        command:
+          - bash
+          - -c
+          - |
+            set -euo pipefail
+            helm dependency build .
+
       generate:
         command:
           - bash
-          - "-c"
+          - -c
           - |
-            helm dependency build . >/dev/null 2>&1 || true
-            export GITHUB_APP_ID=$GITHUB_APP_ID
-            export GITHUB_INSTALLATION_ID=$GITHUB_INSTALLATION_ID
-            export GITHUB_APP_PRIVATE_KEY="$GITHUB_APP_PRIVATE_KEY"
-            
-            # Strip '.git' from the end of the repo URL if it exists
-            REPO_URL=$(echo $ARGOCD_ENV_HELM_VALUES_REPO | sed 's/\.git$//')
-            REPO_NAME=$(basename $REPO_URL)  # Extract repo name from URL
+            set -Eeuo pipefail
 
-            # Clone the repository using SSH
-            if [[ -n "$ARGOCD_ENV_HELM_VALUES_BRANCH" ]]; then
-              python3 -c "from github import GithubIntegration, Auth; import os, subprocess; url=os.environ['ARGOCD_ENV_HELM_VALUES_REPO'].rstrip('/').replace('.git', ''); repo='/'.join(url.split('/')[-2:]); branch=os.environ.get('ARGOCD_ENV_HELM_VALUES_BRANCH'); auth=Auth.AppAuth(int(os.environ['GITHUB_APP_ID']), os.environ['GITHUB_APP_PRIVATE_KEY']); gi=GithubIntegration(auth=auth); token=gi.get_access_token(int(os.environ['GITHUB_INSTALLATION_ID'])).token; cmd=['git','clone',f'https://x-access-token:{token}@github.com/{repo}.git']; cmd.extend(['-b', branch] if branch else []); subprocess.run(cmd)"
+            log() {
+              echo "[AVP-HELM] $*" >&2
+            }
+
+            fail() {
+              echo "[AVP-HELM] ERROR: $*" >&2
+              exit 1
+            }
+
+            # ------------------------------------------
+            # Configuration
+            # ------------------------------------------
+
+            PROVIDER="${ARGOCD_ENV_HELM_VALUES_PROVIDER:-github}"
+            REPO="${ARGOCD_ENV_HELM_VALUES_REPO:-}"
+            BRANCH="${ARGOCD_ENV_HELM_VALUES_BRANCH:-}"
+            VALUES_DIR="${ARGOCD_ENV_HELM_VALUES_DIR:-.}"
+            VALUES_FILES="${ARGOCD_ENV_HELM_VALUES_FILES:-values.yaml}"
+
+            : "${ARGOCD_APP_NAME:?Application name missing}"
+            : "${ARGOCD_APP_NAMESPACE:?Application namespace missing}"
+            : "${REPO:?HELM_VALUES_REPO is required}"
+
+            case "$PROVIDER" in
+              github)
+                : "${GITHUB_APP_ID:?GitHub App ID missing}"
+                : "${GITHUB_INSTALLATION_ID:?GitHub Installation ID missing}"
+                : "${GITHUB_APP_PRIVATE_KEY:?GitHub private key missing}"
+                ;;
+
+              gitlab)
+                : "${GITLAB_USERNAME:?GitLab username missing}"
+                : "${GITLAB_TOKEN:?GitLab token missing}"
+                ;;
+
+              *)
+                fail "Unsupported provider: $PROVIDER"
+                ;;
+            esac
+
+            # ------------------------------------------
+            # Validate repository URL
+            # ------------------------------------------
+
+            python3 - "$PROVIDER" "$REPO" <<'PY'
+            import sys
+            from urllib.parse import urlsplit
+
+            provider, repo = sys.argv[1:3]
+            parsed = urlsplit(repo)
+
+            if parsed.scheme != "https":
+                raise SystemExit("Repository must use HTTPS")
+
+            if not parsed.hostname or parsed.username or parsed.password:
+                raise SystemExit("Invalid repository URL")
+
+            if parsed.query or parsed.fragment:
+                raise SystemExit("Repository URL cannot contain query or fragment")
+
+            if provider == "github" and parsed.hostname.lower() != "github.com":
+                raise SystemExit("GitHub provider requires github.com")
+
+            parts = parsed.path.strip("/").removesuffix(".git").split("/")
+
+            if provider == "github" and len(parts) != 2:
+                raise SystemExit("Expected GitHub URL: owner/repository")
+
+            if provider == "gitlab" and len(parts) < 2:
+                raise SystemExit("Invalid GitLab repository path")
+
+            if any(part in ("", ".", "..") for part in parts):
+                raise SystemExit("Invalid repository path")
+            PY
+
+            # ------------------------------------------
+            # Validate paths
+            # ------------------------------------------
+
+            validate_relative_path() {
+              local path="$1"
+              local segment
+              local segments
+
+              [[ -n "$path" ]] || return 1
+              [[ "$path" != /* ]] || return 1
+              [[ "$path" != *$'\n'* ]] || return 1
+
+              [[ "$path" == "." ]] && return 0
+
+              IFS='/' read -r -a segments <<< "$path"
+
+              for segment in "${segments[@]}"; do
+                [[ -n "$segment" ]] || return 1
+                [[ "$segment" != "." ]] || return 1
+                [[ "$segment" != ".." ]] || return 1
+              done
+
+              return 0
+            }
+
+            validate_relative_path "$VALUES_DIR" ||
+              fail "Invalid Helm values directory: $VALUES_DIR"
+
+            # ------------------------------------------
+            # Temporary workspace
+            # ------------------------------------------
+
+            WORK_DIR="$(mktemp -d)"
+            chmod 700 "$WORK_DIR"
+
+            cleanup() {
+              unset GIT_PASSWORD GIT_USERNAME GIT_ASKPASS
+              unset GIT_CONFIG_GLOBAL
+              rm -rf "$WORK_DIR"
+            }
+
+            trap cleanup EXIT
+
+            CLONE_DIR="$WORK_DIR/repository"
+            PROCESSED_DIR="$WORK_DIR/processed-values"
+
+            mkdir -p "$PROCESSED_DIR"
+
+            # ------------------------------------------
+            # GitHub authentication
+            # ------------------------------------------
+
+            if [[ "$PROVIDER" == "github" ]]; then
+
+              log "Generating GitHub App installation token"
+
+              GIT_PASSWORD="$(python3 - <<'PY'
+            import os
+            from github import Auth, GithubIntegration
+
+            auth = Auth.AppAuth(
+                int(os.environ["GITHUB_APP_ID"]),
+                os.environ["GITHUB_APP_PRIVATE_KEY"]
+            )
+
+            integration = GithubIntegration(auth=auth)
+
+            print(
+                integration.get_access_token(
+                    int(os.environ["GITHUB_INSTALLATION_ID"])
+                ).token
+            )
+            PY
+              )"
+
+              [[ -n "$GIT_PASSWORD" ]] ||
+                fail "GitHub token generation failed"
+
+              GIT_USERNAME="x-access-token"
+
             else
-              python3 -c "from github import GithubIntegration, Auth; import os, subprocess; url=os.environ['ARGOCD_ENV_HELM_VALUES_REPO'].rstrip('/').replace('.git', ''); repo='/'.join(url.split('/')[-2:]); auth=Auth.AppAuth(int(os.environ['GITHUB_APP_ID']), os.environ['GITHUB_APP_PRIVATE_KEY']); gi=GithubIntegration(auth=auth); token=gi.get_access_token(int(os.environ['GITHUB_INSTALLATION_ID'])).token; subprocess.run(['git','clone',f'https://x-access-token:{token}@github.com/{repo}.git'])"
+
+              GIT_USERNAME="$GITLAB_USERNAME"
+              GIT_PASSWORD="$GITLAB_TOKEN"
+
             fi
 
-            # Now, use the repo name to prepend it to the Helm values directory path
-            FULL_HELM_VALUES_DIR="$REPO_NAME/$ARGOCD_ENV_HELM_VALUES_DIR"
-            
-            # Run Helm template generation
-            helm template $ARGOCD_APP_NAME -n $ARGOCD_APP_NAMESPACE -f $FULL_HELM_VALUES_DIR/values.yaml . |
-            argocd-vault-plugin generate -
+            export GIT_USERNAME GIT_PASSWORD
 
-      lockRepo: false
+            # ------------------------------------------
+            # Temporary Git authentication
+            # ------------------------------------------
 
-# https://pygithub.readthedocs.io/en/stable/examples/Authentication.html#app-authentication
+            export GIT_TERMINAL_PROMPT=0
+            export GIT_CONFIG_NOSYSTEM=1
+            export GIT_CONFIG_GLOBAL="$WORK_DIR/gitconfig"
+
+            touch "$GIT_CONFIG_GLOBAL"
+
+            cat > "$WORK_DIR/git-askpass" <<'ASKPASS'
+            #!/bin/sh
+
+            case "$1" in
+              *Username*)
+                printf '%s\n' "$GIT_USERNAME"
+                ;;
+              *Password*)
+                printf '%s\n' "$GIT_PASSWORD"
+                ;;
+              *)
+                exit 1
+                ;;
+            esac
+            ASKPASS
+
+            chmod 700 "$WORK_DIR/git-askpass"
+
+            export GIT_ASKPASS="$WORK_DIR/git-askpass"
+
+            # ------------------------------------------
+            # Clone repository
+            # ------------------------------------------
+
+            log "Cloning $PROVIDER repository"
+
+            CLONE_ARGS=(
+              clone
+              --quiet
+              --depth 1
+            )
+
+            if [[ -n "$BRANCH" ]]; then
+
+              git check-ref-format --branch "$BRANCH" >/dev/null ||
+                fail "Invalid Git branch"
+
+              CLONE_ARGS+=(--branch "$BRANCH")
+
+            fi
+
+            git "${CLONE_ARGS[@]}" "$REPO" "$CLONE_DIR"
+
+            log "Repository cloned successfully"
+
+            # Remove credentials before processing values
+            unset GIT_PASSWORD GIT_USERNAME GIT_ASKPASS
+            unset GIT_CONFIG_GLOBAL
+
+            # ------------------------------------------
+            # Resolve values directory
+            # ------------------------------------------
+
+            VALUES_PATH="$CLONE_DIR/$VALUES_DIR"
+
+            [[ -d "$VALUES_PATH" ]] ||
+              fail "Values directory not found: $VALUES_DIR"
+
+            # ------------------------------------------
+            # Process multiple values files
+            # ------------------------------------------
+
+            IFS=',' read -r -a FILES <<< "$VALUES_FILES"
+
+            HELM_ARGS=()
+            FILE_INDEX=0
+
+            for FILE in "${FILES[@]}"; do
+
+              FILE="${FILE#"${FILE%%[![:space:]]*}"}"
+              FILE="${FILE%"${FILE##*[![:space:]]}"}"
+
+              [[ -n "$FILE" ]] ||
+                fail "Empty entry in HELM_VALUES_FILES"
+
+              validate_relative_path "$FILE" ||
+                fail "Invalid values file path: $FILE"
+
+              SOURCE_FILE="$VALUES_PATH/$FILE"
+
+              [[ -f "$SOURCE_FILE" ]] ||
+                fail "Values file not found: $FILE"
+
+              PROCESSED_FILE="$PROCESSED_DIR/$FILE"
+
+              mkdir -p "$(dirname "$PROCESSED_FILE")"
+
+              log "Resolving Vault placeholders: $FILE"
+
+              argocd-vault-plugin generate - \
+                < "$SOURCE_FILE" \
+                > "$PROCESSED_FILE"
+
+              HELM_ARGS+=(-f "$PROCESSED_FILE")
+
+              FILE_INDEX=$((FILE_INDEX + 1))
+
+            done
+
+            (( FILE_INDEX > 0 )) ||
+              fail "No Helm values files configured"
+
+            # ------------------------------------------
+            # Helm rendering + final AVP processing
+            # ------------------------------------------
+
+            log "Rendering Helm chart: $ARGOCD_APP_NAME"
+
+            helm template "$ARGOCD_APP_NAME" . \
+              --namespace "$ARGOCD_APP_NAMESPACE" \
+              --include-crds \
+              "${HELM_ARGS[@]}" |
+              argocd-vault-plugin generate -
+
+            log "Rendering completed successfully"
