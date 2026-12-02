@@ -1,0 +1,12 @@
+# https://github.com/argoproj/argo-helm/tree/main/charts/argocd-image-updater
+
+config:
+  log.level: info
+
+  registries:
+    - name: GitLab
+      api_url: https://registry.gitlab.com
+      prefix: registry.gitlab.com
+      ping: yes
+      credentials: pullsecret:argocd/gitlab-registry
+

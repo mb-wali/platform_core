@@ -1,0 +1,4 @@
+---
+
+## image updater
+argocd_image_updater_version: 1.5.1

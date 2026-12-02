@@ -1,0 +1,31 @@
+---
+- name: Ensure ArgoCD-image-updater values directory exists
+  ansible.builtin.file:
+    path: /tmp/argocd
+    state: directory
+    mode: "0755"
+
+- name: Render ArgoCD-image-updater values file
+  ansible.builtin.template:
+    src: values-updater.yaml.j2
+    dest: /tmp/argocd/values-updater.yaml
+    mode: "0644"
+
+- name: Add ArgoCD Helm repo
+  kubernetes.core.helm_repository:
+    name: argo
+    repo_url: https://argoproj.github.io/argo-helm
+
+########################################
+############# Argocd Image updater
+########################################
+- name: Install Argo CD Image Updater
+  kubernetes.core.helm:
+    name: argocd-image-updater
+    chart_ref: argo/argocd-image-updater
+    chart_version: "{{ argocd_image_updater_version }}"
+    release_namespace: argocd
+    create_namespace: false
+    values_files:
+      - /tmp/argocd/values-updater.yaml
+    state: present

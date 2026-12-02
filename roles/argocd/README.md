@@ -52,7 +52,3 @@ You can find its username here:
 4. Its username is what you need for `GITLAB_USERNAME`.
 
 ---
-
-# [ArgoCD Image Updater](https://github.com/argoproj-labs/argocd-image-updater)
-.
-.
