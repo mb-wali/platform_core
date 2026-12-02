@@ -8,5 +8,4 @@ config:
       api_url: https://registry.gitlab.com
       prefix: registry.gitlab.com
       ping: yes
-      credentials: pullsecret:argocd/gitlab-registry
-
+      credentials: pullsecret:{{ argocd_image_updater_gitlab_pull_secret }}
