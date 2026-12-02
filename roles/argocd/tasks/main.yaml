@@ -133,3 +133,13 @@
     ) == (
       argocd_app_controller_sts.resources[0].status.replicas | default(0)
     )
+
+########################################
+############# Argocd Image updater
+########################################
+- name: Install Argo CD Image Updater
+  kubernetes.core.k8s:
+    state: present
+    src: "https://raw.githubusercontent.com/argoproj-labs/argocd-image-updater/{{ argocd_image_updater_version }}/config/install.yaml"
+    namespace: argocd
+  when: argocd_install_image_updater

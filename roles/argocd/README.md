@@ -50,3 +50,9 @@ You can find its username here:
 2. Go to **Manage → Members** (in some GitLab versions, **Project information → Members**).
 3. Look for a bot account named something like `project_123_bot`.
 4. Its username is what you need for `GITLAB_USERNAME`.
+
+---
+
+# [ArgoCD Image Updater](https://github.com/argoproj-labs/argocd-image-updater)
+.
+.

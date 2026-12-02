@@ -42,3 +42,8 @@ argocd_repositories_gitlab_url: https://gitlab.tugraz.at/invenio/repository
 argocd_repo_helm_url: harbor.k3s.example.com
 argocd_extern_registry_username: "<USERNAME>"
 argocd_extern_registry_password: "<SECRET_KEY>"
+
+
+## image updater
+argocd_image_updater_version: v1.5.1
+argocd_install_image_updater: false
