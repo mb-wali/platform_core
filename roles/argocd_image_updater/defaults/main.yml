@@ -1,7 +1,7 @@
 ---
 
 ## image updater
-argocd_image_updater_version: 1.5.1
+argocd_image_updater_version: 1.5.0
 
 # pullsecret:<namespace>/<secret-name>
 argocd_image_updater_gitlab_pull_secret: argocd/gitlab-registry
