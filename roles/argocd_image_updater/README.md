@@ -19,6 +19,9 @@ image:
 
 **[Create imageUpdater custom resource](https://argocd-image-updater.readthedocs.io/en/stable/configuration/applications/#creating-an-imageupdater-custom-resource)**
 
+TODO: Git write-back
+
+
 ```yaml
 # kubectl apply -f imageupdater.yaml
 apiVersion: argocd-image-updater.argoproj.io/v1alpha1
@@ -27,14 +30,17 @@ metadata:
   name: inveniordm
   namespace: argocd
 spec:
+  commonUpdateSettings:
+    updateStrategy: digest
+
+  writeBackConfig:
+    method: argocd
+
   applicationRefs:
     - namePattern: inveniordm
       images:
         - alias: invenio
           imageName: registry.gitlab.tugraz.at/invenio/repository:test
-          commonUpdateSettings:
-            updateStrategy: digest
-            allowTags: regexp:^test$
             
 # check
 ## kubectl get imageupdater -n argocd
