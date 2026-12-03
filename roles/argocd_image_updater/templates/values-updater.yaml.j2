@@ -6,6 +6,6 @@ config:
   registries:
     - name: GitLab
       api_url: https://{{ argocd_image_updater_gitlab_url }}
-      prefix: {{ argocd_image_updater_gitlab_url }}
+      prefix: {{ argocd_image_updater_gitlab_url_prefix }}
       ping: yes
       credentials: pullsecret:{{ argocd_image_updater_gitlab_pull_secret }}
