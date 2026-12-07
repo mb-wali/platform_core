@@ -1,3 +1,6 @@
 ---
 external_secrets_helm_version: 2.15.0
 external_secrets_ns: external-secrets
+
+# path which all the secrets are places - like we added to the vault policy for external-secrets
+external_secrets_path: secrets
