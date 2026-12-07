@@ -5,7 +5,7 @@ vault_address: "http://vault.vault.svc.cluster.local:8200"
 
 # Vault KV v2 secrets engines
 ## paths which all the secrets are places - like we added to the vault policy for external-secrets
-vault_secret_paths:
+external_secrets_vault_secret_paths:
   - apps
   - core
   - dmp

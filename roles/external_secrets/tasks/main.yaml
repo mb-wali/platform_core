@@ -53,6 +53,6 @@
                   namespace: "{{ external_secrets_ns }}"
                   audiences:
                     - "{{ external_secrets_vault_audience }}"
-  loop: "{{ vault_secret_paths }}"
+  loop: "{{ external_secrets_vault_secret_paths }}"
   loop_control:
     label: "vault-{{ item }}"
