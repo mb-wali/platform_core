@@ -27,7 +27,7 @@
       - /tmp/external_secrets/values.yaml
     state: present
 
-## Create Vault SecretStore
+## Create Vault SecretStore for each kv engine based on the list
 ### kubectl get ClusterSecretStore
 - name: Create Vault ClusterSecretStores
   kubernetes.core.k8s:
