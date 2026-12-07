@@ -29,26 +29,30 @@
 
 ## Create Vault SecretStore
 ### kubectl get ClusterSecretStore
-- name: Create Vault ClusterSecretStore
+---
+- name: Create Vault ClusterSecretStores
   kubernetes.core.k8s:
     state: present
     definition:
       apiVersion: external-secrets.io/v1
       kind: ClusterSecretStore
       metadata:
-        name: vault-secrets
+        name: "vault-{{ item }}"
       spec:
         provider:
           vault:
-            server: "http://vault.vault.svc.cluster.local:8200"
-            path: "{{ external_secrets_path }}"
+            server: "{{ vault_address }}"
+            path: "secrets/{{ item }}"
             version: v2
             auth:
               kubernetes:
-                mountPath: kubernetes
-                role: eso-infra-role
+                mountPath: "{{ external_secrets_vault_auth_mount }}"
+                role: "{{ external_secrets_vault_role }}"
                 serviceAccountRef:
-                  name: external-secrets
+                  name: "{{ external_secrets_service_account }}"
                   namespace: "{{ external_secrets_ns }}"
                   audiences:
-                    - vault
+                    - "{{ external_secrets_vault_audience }}"
+  loop: "{{ vault_secret_paths }}"
+  loop_control:
+    label: "vault-{{ item }}"
