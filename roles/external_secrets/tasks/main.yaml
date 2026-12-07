@@ -1,0 +1,31 @@
+---
+- name: Ensure external-secrets values directory exists
+  ansible.builtin.file:
+    path: /tmp/external_secrets
+    state: directory
+    mode: "0755"
+
+- name: Render external-secrets values file
+  ansible.builtin.template:
+    src: values.yaml.j2
+    dest: /tmp/external_secrets/values.yaml
+    mode: "0644"
+
+- name: Add external_secrets Helm repo
+  kubernetes.core.helm_repository:
+    name: external-secrets
+    repo_url: https://charts.external-secrets.io
+
+- name: Install or upgrade external-secrets
+  kubernetes.core.helm:
+    name: external-secrets
+    chart_ref: external-secrets/external-secrets
+    chart_version: "{{ external_secrets_helm_version }}"
+    # release_namespace: "{{ ?? }}"
+    create_namespace: true
+    values_files:
+      - /tmp/external_secrets/values.yaml
+    state: present
+
+# TODO
+## create Vault SecretStore
