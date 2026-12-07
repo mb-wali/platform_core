@@ -21,11 +21,33 @@
     name: external-secrets
     chart_ref: external-secrets/external-secrets
     chart_version: "{{ external_secrets_helm_version }}"
-    # release_namespace: "{{ ?? }}"
+    release_namespace: "{{ external_secrets_ns }}"
     create_namespace: true
     values_files:
       - /tmp/external_secrets/values.yaml
     state: present
 
-# TODO
-## create Vault SecretStore
+## Create Vault SecretStore
+- name: Create Vault ClusterSecretStore
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
+      metadata:
+        name: vault-secrets
+      spec:
+        provider:
+          vault:
+            server: "http://vault.vault.svc.cluster.local:8200"
+            path: infra
+            version: v2
+            auth:
+              kubernetes:
+                mountPath: kubernetes
+                role: eso-infra-role
+                serviceAccountRef:
+                  name: external-secrets
+                  namespace: "{{ external_secrets_ns }}"
+                  audiences:
+                    - vault
