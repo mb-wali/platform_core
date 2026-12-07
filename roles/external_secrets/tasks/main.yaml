@@ -29,7 +29,6 @@
 
 ## Create Vault SecretStore
 ### kubectl get ClusterSecretStore
----
 - name: Create Vault ClusterSecretStores
   kubernetes.core.k8s:
     state: present
