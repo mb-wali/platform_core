@@ -41,7 +41,7 @@
         provider:
           vault:
             server: "http://vault.vault.svc.cluster.local:8200"
-            path: {{ external_secrets_path }}
+            path: "{{ external_secrets_path }}"
             version: v2
             auth:
               kubernetes:
