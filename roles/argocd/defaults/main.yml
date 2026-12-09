@@ -6,8 +6,6 @@ argocd_oidc_issuer: https://keycloak.example.com/auth/realms/test
 argocd_oidc_client: argocd
 argocd_oidc_clientSecret: <client_secret>
 argocd_oidc_scopes: [groups, email]
-argocd_avp_version: 1.18.1 # https://github.com/argoproj-labs/argocd-vault-plugin/releases
-argocd_avp_image: mbwali/argocd-avp
 
 # Admin role for argocd
 argocd_admin_role: admin_rolename
