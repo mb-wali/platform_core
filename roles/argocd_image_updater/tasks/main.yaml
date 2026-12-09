@@ -29,3 +29,28 @@
     values_files:
       - /tmp/argocd/values-updater.yaml
     state: present
+
+##############
+#### Create imageupdater for inveniordm
+##############
+- name: Create Argo CD ImageUpdater resources
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+      kind: ImageUpdater
+      metadata:
+        name: "{{ item.name }}"
+        namespace: "{{ item.namespace }}"
+      spec:
+        commonUpdateSettings:
+          updateStrategy: digest
+        writeBackConfig:
+          method: argocd
+        applicationRefs:
+          - namePattern: "{{ item.application_name }}"
+            images: "{{ item.images }}"
+  loop: "{{ argocd_image_updaters }}"
+  loop_control:
+    label: "{{ item.namespace }}/{{ item.name }}"
+  when: argocd_image_updaters | length > 0

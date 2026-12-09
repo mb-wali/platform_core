@@ -19,8 +19,6 @@ image:
 
 **[Create imageUpdater custom resource](https://argocd-image-updater.readthedocs.io/en/stable/configuration/applications/#creating-an-imageupdater-custom-resource)**
 
-TODO: Git write-back
-
 
 ```yaml
 # kubectl apply -f imageupdater.yaml

@@ -7,3 +7,13 @@ argocd_image_updater_version: 1.5.0
 argocd_image_updater_gitlab_pull_secret: argocd/gitlab-registry
 argocd_image_updater_gitlab_url: gitlab.tugraz.at
 argocd_image_updater_gitlab_url_prefix: registry.gitlab.tugraz.at
+
+###
+argocd_image_updaters: []
+# argocd_image_updaters:
+#   - name: inveniordm
+#     namespace: argocd
+#     application_name: inveniordm
+#     images:
+#       - alias: invenio
+#         imageName: registry.gitlab.tugraz.at/invenio/repository:test
