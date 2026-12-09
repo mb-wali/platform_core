@@ -12,7 +12,6 @@ argocd_image_updater_gitlab_url_prefix: registry.gitlab.tugraz.at
 argocd_image_updaters: []
 # argocd_image_updaters:
 #   - name: inveniordm
-#     namespace: argocd
 #     application_name: inveniordm
 #     images:
 #       - alias: invenio

@@ -41,7 +41,7 @@
       kind: ImageUpdater
       metadata:
         name: "{{ item.name }}"
-        namespace: "{{ item.namespace }}"
+        namespace: "argocd"
       spec:
         commonUpdateSettings:
           updateStrategy: digest
@@ -52,5 +52,5 @@
             images: "{{ item.images }}"
   loop: "{{ argocd_image_updaters }}"
   loop_control:
-    label: "{{ item.namespace }}/{{ item.name }}"
+    label: "{{ item.name }}"
   when: argocd_image_updaters | length > 0
