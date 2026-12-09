@@ -19,25 +19,8 @@
 
 
 ########################################
-############# AVP
-########################################
-- name: Apply ArgoCD Vault Plugin ConfigManagementPlugin in argocd ns
-  kubernetes.core.k8s:
-    state: present
-    definition: "{{ lookup('template', 'cmp_configmap.yaml') | from_yaml_all }}"
-
-- name: Create required secret for Argo CD Vault Plugin
-  kubernetes.core.k8s:
-    state: present
-    definition: "{{ lookup('template', 'argocd_vault_plugin_secret.yaml') | from_yaml_all }}"
-########################################
-############# ENDAVP
-########################################
-
-
-########################################
 ############# ArgoCD repositories
-#### Create repository for argocd and use this secret for AVP plugin also
+#### Create repository for argocd
 ########################################
 - name: Create required github app credentials
   kubernetes.core.k8s:
