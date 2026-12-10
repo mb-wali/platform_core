@@ -1,0 +1,57 @@
+---
+- name: Ensure external-secrets values directory exists
+  ansible.builtin.file:
+    path: /tmp/external_secrets
+    state: directory
+    mode: "0755"
+
+- name: Render external-secrets values file
+  ansible.builtin.template:
+    src: values.yaml.j2
+    dest: /tmp/external_secrets/values.yaml
+    mode: "0644"
+
+- name: Add external_secrets Helm repo
+  kubernetes.core.helm_repository:
+    name: external-secrets
+    repo_url: https://charts.external-secrets.io
+
+- name: Install or upgrade external-secrets
+  kubernetes.core.helm:
+    name: external-secrets
+    chart_ref: external-secrets/external-secrets
+    chart_version: "{{ external_secrets_helm_version }}"
+    release_namespace: "{{ external_secrets_ns }}"
+    create_namespace: true
+    values_files:
+      - /tmp/external_secrets/values.yaml
+    state: present
+
+## Create Vault SecretStore for each kv engine based on the list
+### kubectl get ClusterSecretStore
+- name: Create Vault ClusterSecretStores
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
+      metadata:
+        name: "vault-{{ item }}"
+      spec:
+        provider:
+          vault:
+            server: "{{ vault_address }}"
+            path: "secrets/{{ item }}"
+            version: v2
+            auth:
+              kubernetes:
+                mountPath: "{{ external_secrets_vault_auth_mount }}"
+                role: "{{ external_secrets_vault_role }}"
+                serviceAccountRef:
+                  name: "{{ external_secrets_service_account }}"
+                  namespace: "{{ external_secrets_ns }}"
+                  audiences:
+                    - "{{ external_secrets_vault_audience }}"
+  loop: "{{ external_secrets_vault_secret_paths }}"
+  loop_control:
+    label: "vault-{{ item }}"

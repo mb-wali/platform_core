@@ -1,0 +1,23 @@
+---
+external_secrets_helm_version: 2.15.0
+external_secrets_ns: external-secrets
+vault_address: "http://vault.vault.svc.cluster.local:8200"
+
+# Vault KV v2 secrets engines
+## paths which all the secrets are places - like we added to the vault policy for external-secrets
+external_secrets_vault_secret_paths:
+  - apps
+  - core
+  - dmp
+  - elabftw
+  - harbor
+  - inveniordm
+  - lcalyze
+  - mysql
+  - pgadmin
+
+# External Secrets configuration
+external_secrets_service_account: external-secrets
+external_secrets_vault_role: eso-infra-role
+external_secrets_vault_auth_mount: kubernetes
+external_secrets_vault_audience: vault
