@@ -6,8 +6,6 @@ argocd_oidc_issuer: https://keycloak.example.com/auth/realms/test
 argocd_oidc_client: argocd
 argocd_oidc_clientSecret: <client_secret>
 argocd_oidc_scopes: [groups, email]
-argocd_avp_version: 1.18.1 # https://github.com/argoproj-labs/argocd-vault-plugin/releases
-argocd_avp_image: mbwali/argocd-avp
 
 # Admin role for argocd
 argocd_admin_role: admin_rolename
@@ -31,50 +29,15 @@ argocd_repositories_default_installationId: "94540400"
 argocd_repositories_default_privateKey: <inline_base64_key> # base64 -w 0 private-key.pem 
 argocd_repositories_default_type: git
 
+## Gitlab credentials
+argocd_gitlab_auth_secret: <argocd_gitlab_auth_secret>
+argocd_repositories_gitlab_username: <gitlab_username>
+argocd_repositories_gitlab_token: <gitlab_token>
+argocd_repositories_gitlab_url: https://gitlab.tugraz.at/invenio/repository
+
 ## Repositories
 ### Adding harbor helm repository as trusted
 argocd_repo_helm_url: harbor.k3s.example.com
 argocd_extern_registry_username: "<USERNAME>"
 argocd_extern_registry_password: "<SECRET_KEY>"
 
-# Deny other targetRevision
-# except: main and v*
-argocd_target_revision_policy: false
-
-# enable argocd apps
-argocd_apps: false
-argocd_apps_version: 2.0.5
-
-# projects
-# create based on these names namespaces
-developers: []
-# developers:
-#   - name: bob
-#     role: bob-user
-#     project: dev-bob
-#     email: bob-user@test.com
-#     namespaces:
-#       - user-bob-01
-#       - user-bob-02
-
-#   - name: alice
-#     role: alice-user
-#     project: dev-alice
-#     email: alice@test.com
-#     namespaces:
-#       - user-alice-01
-#       - user-alice-02
-
-# TODO
-# service:
-projects: []
-# projects:
-#   - name: harbor
-#     role: dev_harbor
-#     namespaces:
-#       - harbor
-
-#   - name: seaweed
-#     role: dev_seaweed
-#     namespaces:
-#       - seaweed

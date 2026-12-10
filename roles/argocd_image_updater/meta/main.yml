@@ -1,0 +1,8 @@
+galaxy_info:
+  role_name: argocd image-updater
+  author: Mojib Wali
+  description: Deploy and manage Argo CD Image Updater, a tool to automatically update the container images of Kubernetes workloads which are managed by Argo CD.
+  license: MIT
+  min_ansible_version: "2.16"
+
+dependencies: []

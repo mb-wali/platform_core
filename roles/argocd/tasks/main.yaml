@@ -19,24 +19,8 @@
 
 
 ########################################
-############# AVP
-########################################
-- name: Apply ArgoCD Vault Plugin ConfigManagementPlugin in argocd ns
-  kubernetes.core.k8s:
-    state: present
-    definition: "{{ lookup('template', 'cmp_configmap.yaml') | from_yaml_all }}"
-
-- name: Create required secret for Argo CD Vault Plugin
-  kubernetes.core.k8s:
-    state: present
-    definition: "{{ lookup('template', 'argocd_vault_plugin_secret.yaml') | from_yaml_all }}"
-########################################
-############# ENDAVP
-########################################
-
-
-########################################
-############# ArgoCD repository
+############# ArgoCD repositories
+#### Create repository for argocd
 ########################################
 - name: Create required github app credentials
   kubernetes.core.k8s:
@@ -59,6 +43,30 @@
         url: "{{ argocd_repositories_default_url | b64encode }}"
         githubAppPrivateKey: "{{ argocd_repositories_default_privateKey }}"
         # project: dev  # or specific project
+  no_log: true
+
+- name: Create required gitlab credentials
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        annotations:
+          managed-by: argocd.argoproj.io
+        labels:
+          argocd.argoproj.io/secret-type: repository
+        name: "{{ argocd_gitlab_auth_secret }}"
+        namespace: argocd
+      type: Opaque
+      data:
+        username: "{{ argocd_repositories_gitlab_username | b64encode }}"
+        password: "{{ argocd_repositories_gitlab_token | b64encode }}"
+        token: "{{ argocd_repositories_gitlab_token | b64encode }}"
+        type: "{{ argocd_repositories_default_type | b64encode }}"
+        url: "{{ argocd_repositories_gitlab_url | b64encode }}"
+  no_log: true
+
 
 ########################################
 ############# END ArgoCD repository
@@ -108,35 +116,3 @@
     ) == (
       argocd_app_controller_sts.resources[0].status.replicas | default(0)
     )
-
-###################################
-#################### ArgoCD APPS ##
-###################################
-
-- name: Ensure ArgoCD Apps values directory exists
-  ansible.builtin.file:
-    path: /tmp/argocdapps
-    state: directory
-    mode: "0755"
-
-- name: Render ArgoCD values file
-  ansible.builtin.template:
-    src: values-apps.yaml.j2
-    dest: /tmp/argocdapps/values-apps.yaml
-    mode: "0644"
-
-- name: Install or upgrade ArgoCD Apps
-  kubernetes.core.helm:
-    name: argocdapps
-    chart_ref: argo/argocd-apps
-    chart_version: "{{ argocd_apps_version }}"
-    release_namespace: argocd
-    create_namespace: true
-    values_files:
-      - /tmp/argocdapps/values-apps.yaml
-    state: present
-
-##################################
-##################################
-- name: Include apps tasks
-  import_tasks: apps.yaml
