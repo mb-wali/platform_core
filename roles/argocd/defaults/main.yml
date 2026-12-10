@@ -41,5 +41,3 @@ argocd_repo_helm_url: harbor.k3s.example.com
 argocd_extern_registry_username: "<USERNAME>"
 argocd_extern_registry_password: "<SECRET_KEY>"
 
-### webhook
-# argocd_webhook_gitlab_secret: "openssl rand -hex 32"
