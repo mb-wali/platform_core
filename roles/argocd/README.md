@@ -52,3 +52,18 @@ You can find its username here:
 4. Its username is what you need for `GITLAB_USERNAME`.
 
 ---
+
+## Issues
+
+```bash
+grpc.error="server.secretkey is missing"
+grpc.service=cluster.SettingsService
+```
+
+**Fix the missing key**
+
+```bash
+kubectl patch secret argocd-secret -n argocd \
+  --type merge \
+  -p "{\"stringData\":{\"server.secretkey\":\"$(openssl rand -hex 32)\"}}"
+```
