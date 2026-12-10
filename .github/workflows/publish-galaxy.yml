@@ -6,7 +6,6 @@ on:
       - "v*.*.*"
     branches:
       - pre0.1.1
-      - argocd-avp
 
   workflow_dispatch:
 
