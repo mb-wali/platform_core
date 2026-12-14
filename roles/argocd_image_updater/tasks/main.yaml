@@ -63,16 +63,28 @@
     namespace: argocd
     label_selectors:
       - app.kubernetes.io/name=argocd-image-updater
-  register: argocd_image_updater_pods
+  register: image_updater_pods
   retries: 30
   delay: 10
   until: >
-    (argocd_image_updater_pods.resources | length) > 0 and
+    (image_updater_pods.resources | length) > 0 and
     (
-      argocd_image_updater_pods.resources
-      | selectattr('status.phase', 'equalto', 'Running')
-      | selectattr('status.containerStatuses', 'defined')
-      | selectattr('status.containerStatuses', 'selectattr', 'ready', 'equalto', true)
+      image_updater_pods.resources
+      | rejectattr('status.phase', 'equalto', 'Running')
       | list
       | length
-    ) == (argocd_image_updater_pods.resources | length)
+    ) == 0 and
+    (
+      image_updater_pods.resources
+      | rejectattr('status.containerStatuses', 'defined')
+      | list
+      | length
+    ) == 0 and
+    (
+      image_updater_pods.resources
+      | map(attribute='status.containerStatuses')
+      | flatten
+      | rejectattr('ready', 'equalto', true)
+      | list
+      | length
+    ) == 0
