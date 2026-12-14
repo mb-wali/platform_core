@@ -1,3 +1,4 @@
+---
 grafana_helm_version: 81.5.1
 grafana_namespace: monitoring
 grafana_domain_url: grafana.example.com

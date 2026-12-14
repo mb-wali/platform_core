@@ -1,3 +1,4 @@
+---
 galaxy_info:
   role_name: kube_prometheus_stack
   author: Mojib Wali

@@ -1,3 +1,4 @@
+---
 galaxy_info:
   role_name: argocd image-updater
   author: Mojib Wali

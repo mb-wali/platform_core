@@ -1,3 +1,4 @@
+---
 - name: Ensure ansible user exists
   user:
     name: ansible

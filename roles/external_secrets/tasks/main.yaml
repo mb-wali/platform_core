@@ -27,7 +27,6 @@
       - /tmp/external_secrets/values.yaml
     state: present
 
-
 - name: Wait for External Secrets pods to be ready
   kubernetes.core.k8s_info:
     api_version: v1
@@ -52,7 +51,6 @@
       | list
       | length
     ) == 0
-
 
 ## Create Vault SecretStore for each kv engine based on the list
 ### kubectl get ClusterSecretStore

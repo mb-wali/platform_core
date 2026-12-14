@@ -55,7 +55,6 @@
     label: "{{ item.name }}"
   when: argocd_image_updaters | length > 0
 
-
 - name: Wait for ArgoCD Image Updater pods to be ready
   kubernetes.core.k8s_info:
     api_version: v1

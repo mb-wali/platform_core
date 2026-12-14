@@ -17,7 +17,6 @@
 ############# END Kyverno  policies
 ########################################
 
-
 ########################################
 ############# ArgoCD repositories
 #### Create repository for argocd
@@ -66,7 +65,6 @@
         type: "{{ argocd_repositories_default_type | b64encode }}"
         url: "{{ argocd_repositories_gitlab_url | b64encode }}"
   no_log: true
-
 
 ########################################
 ############# END ArgoCD repository
