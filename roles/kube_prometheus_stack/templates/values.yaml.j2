@@ -10,6 +10,10 @@ grafana:
   enabled: true
   env:
     GRAFANA_OIDC_CLIENT_SECRET: "{{ grafana_oauth_client_secret }}"
+
+  deploymentStrategy:
+    type: Recreate
+
   persistence:
     enabled: true
     # type: sts
