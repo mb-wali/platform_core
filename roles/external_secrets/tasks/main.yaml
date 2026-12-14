@@ -27,6 +27,33 @@
       - /tmp/external_secrets/values.yaml
     state: present
 
+
+- name: Wait for External Secrets pods to be ready
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Pod
+    namespace: external-secrets
+  register: external_secrets_pods
+  retries: 30
+  delay: 10
+  until: >
+    (external_secrets_pods.resources | length) >= 3 and
+    (
+      external_secrets_pods.resources
+      | rejectattr('status.phase', 'equalto', 'Running')
+      | list
+      | length
+    ) == 0 and
+    (
+      external_secrets_pods.resources
+      | map(attribute='status.containerStatuses')
+      | flatten
+      | rejectattr('ready', 'equalto', true)
+      | list
+      | length
+    ) == 0
+
+
 ## Create Vault SecretStore for each kv engine based on the list
 ### kubectl get ClusterSecretStore
 - name: Create Vault ClusterSecretStores

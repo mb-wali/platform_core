@@ -54,3 +54,25 @@
   loop_control:
     label: "{{ item.name }}"
   when: argocd_image_updaters | length > 0
+
+
+- name: Wait for ArgoCD Image Updater pods to be ready
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Pod
+    namespace: argocd
+    label_selectors:
+      - app.kubernetes.io/name=argocd-image-updater
+  register: argocd_image_updater_pods
+  retries: 30
+  delay: 10
+  until: >
+    (argocd_image_updater_pods.resources | length) > 0 and
+    (
+      argocd_image_updater_pods.resources
+      | selectattr('status.phase', 'equalto', 'Running')
+      | selectattr('status.containerStatuses', 'defined')
+      | selectattr('status.containerStatuses', 'selectattr', 'ready', 'equalto', true)
+      | list
+      | length
+    ) == (argocd_image_updater_pods.resources | length)
