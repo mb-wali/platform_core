@@ -35,8 +35,12 @@ Add these variables to your Ansible Vault-encrypted variables:
 yaml
 
 ```yaml
-argocd_repositories_gitlab_username: "project_xxxxx_bot"
-argocd_repositories_gitlab_token: "glpat-xxxxxxxxxxxxxxxx"
+argocd_repositories:
+  - name: gitlab-repository
+    url: https://gitlab.example.com/invenio/repository.git
+    username: "project_xxxxx_bot"
+    password: "glpat-xxxxxxxxxxxxxxxx"
+    type: git
 ```
 
 
