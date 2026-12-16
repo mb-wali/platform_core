@@ -8,7 +8,7 @@
 
 In GitLab:
 
-1. Open your repository: `tugraz-rdm/argocd-deployments`.
+1. Open your repository: `https://gitlab.tugraz.at/rdm/argocd-deployments`.
 2. Navigate to **Settings → Access tokens**.
 3. Click **Add new token**.
 
@@ -16,7 +16,7 @@ Use these settings:
 
 | Setting | Value |
 | --- | --- |
-| Token name | `argocd-vault-plugin` |
+| Token name | `argocd-deployments` |
 | Description | Argo CD AVP external Helm values access |
 | Expiration date | Choose an appropriate rotation period |
 | Role | Developer |
@@ -36,11 +36,12 @@ yaml
 
 ```yaml
 argocd_repositories:
-  - name: gitlab-repository
-    url: https://gitlab.example.com/invenio/repository.git
+  - name: gitlab-argocd-deployments
+    url: https://gitlab.tugraz.at/rdm/argocd-deployments.git
     username: "project_xxxxx_bot"
     password: "glpat-xxxxxxxxxxxxxxxx"
     type: git
+
 ```
 
 
@@ -50,14 +51,14 @@ For a Project Access Token, GitLab automatically creates a bot user associated w
 
 You can find its username here:
 
-1. Open your GitLab project: `tugraz-rdm/argocd-deployments`.
+1. Open your GitLab project: `https://gitlab.tugraz.at/rdm/argocd-deployments`.
 2. Go to **Manage → Members** (in some GitLab versions, **Project information → Members**).
 3. Look for a bot account named something like `project_123_bot`.
 4. Its username is what you need for `GITLAB_USERNAME`.
 
 ---
 
-## Issues
+# Issues
 
 ```bash
 grpc.error="server.secretkey is missing"
