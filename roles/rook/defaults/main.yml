@@ -48,3 +48,4 @@ rook_external_ceph_monitors:
 
 rook_external_storage_size: 1Ti
 rook_external_root_path: /invenio/inveniotest
+rook_external_client_ns: inveniordm
