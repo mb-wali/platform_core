@@ -1,0 +1,34 @@
+---
+
+- name: Configure external CephFS
+  when: rook_external_ceph_enabled | default(false) | bool
+  block:
+
+    - name: Create external Ceph connection
+      kubernetes.core.k8s:
+        state: present
+        template: external-ceph-connection.yaml.j2
+        namespace: rook-ceph
+
+    - name: Create external Ceph client profile
+      kubernetes.core.k8s:
+        state: present
+        template: external-ceph-client-profile.yaml
+
+    - name: Create external Ceph credentials
+      kubernetes.core.k8s:
+        state: present
+        template: external-cephfs-secret.yaml.j2
+        namespace: rook-ceph
+      no_log: true
+
+    # - name: Create external CephFS PV
+    #   kubernetes.core.k8s:
+    #     state: present
+    #     template: external-cephfs-pv.yaml
+
+    # - name: Create external CephFS PVC
+    #   kubernetes.core.k8s:
+    #     state: present
+    #     template: external-cephfs-pvc.yaml.j2
+    #     namespace: invenio

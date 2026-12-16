@@ -113,3 +113,9 @@
   until: >
     ceph_cluster.resources | length > 0 and
     ceph_cluster.resources[0].status.phase | default('') == 'Ready'
+
+#######################
+
+- name: Configure external CephFS
+  ansible.builtin.include_tasks: external-client.yaml
+  when: rook_external_ceph_enabled | default(false) | bool

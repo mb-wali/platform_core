@@ -1,0 +1,21 @@
+# Notice that we don't set subVolumeGroup because you're using an existing directory 
+# rather than provisioning a new CephFS subvolume.
+
+apiVersion: csi.ceph.io/v1
+kind: ClientProfile
+metadata:
+  name: external-ceph
+  namespace: rook-ceph
+spec:
+  cephConnectionRef:
+    name: external-ceph-connection
+
+  cephFs:
+    cephCsiSecrets:
+      controllerPublishSecret:
+        name: external-cephfs-secret
+        namespace: rook-ceph
+
+      nodePublishSecret:
+        name: external-cephfs-secret
+        namespace: rook-ceph

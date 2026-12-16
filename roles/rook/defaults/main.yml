@@ -28,3 +28,23 @@ ceph_storage_nodes: {}
 #       - name: "sdd"
 
 ceph_toolbox_enabled: false
+
+###############################
+##### external connnections
+################################
+rook_external_ceph_enabled: false
+rook_external_userID: fsinveniotest
+
+
+# The key must be the actual key from:
+## ceph-authtool /etc/ceph/client.fsinveniotest.keyring -p
+# Do not include the client. prefix in userID.
+rook_external_ceph_key: <KEY_WITHOUT_CLIENT_NAME>
+
+rook_external_ceph_monitors:
+  - "123.27.128.154:6789"
+  - "123.27.128.155:6789"
+  - "123.27.128.156:6789"
+
+rook_external_storage_size: 1Ti
+rook_external_root_path: /invenio/inveniotest

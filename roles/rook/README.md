@@ -43,3 +43,19 @@ Retrieve the dashboard password with:
 kubectl -n rook-ceph get secret rook-ceph-dashboard-password \
   -o jsonpath="{['data']['password']}" | base64 --decode
 ```
+
+---
+
+# Integrating External CephFS with an Existing Rook Deployment
+
+This role supports integrating an external CephFS filesystem into an existing Rook deployment.
+
+For detailed instructions and configuration options, see the [External CephFS Integration Guide](roles/rook/external-CephFS.md).
+
+### Configuration
+
+To enable external CephFS integration, set the following variable in your defaults:
+
+```yaml
+rook_external_ceph_enabled: true
+```
