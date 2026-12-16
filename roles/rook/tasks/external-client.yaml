@@ -22,13 +22,13 @@
         namespace: rook-ceph
       no_log: true
 
-    # - name: Create external CephFS PV
-    #   kubernetes.core.k8s:
-    #     state: present
-    #     template: external-cephfs-pv.yaml
+    - name: Create external CephFS PV
+      kubernetes.core.k8s:
+        state: present
+        template: external-cephfs-pv.yaml
 
-    # - name: Create external CephFS PVC
-    #   kubernetes.core.k8s:
-    #     state: present
-    #     template: external-cephfs-pvc.yaml.j2
-    #     namespace: invenio
+    - name: Create external CephFS PVC
+      kubernetes.core.k8s:
+        state: present
+        template: external-cephfs-pvc.yaml.j2
+
