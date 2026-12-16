@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: external-cephfs-pv
+spec:
+  capacity:
+    storage: {{ rook_external_storage_size }}
+
+  accessModes:
+    - ReadWriteMany
+
+  persistentVolumeReclaimPolicy: Retain
+
+  storageClassName: ""
+
+  volumeMode: Filesystem
+
+  csi:
+    driver: rook-ceph.cephfs.csi.ceph.com
+
+    volumeHandle: external-cephfs-invenio
+
+    nodeStageSecretRef:
+      name: external-cephfs-secret
+      namespace: rook-ceph
+
+    volumeAttributes:
+      clusterID: external-ceph
+      fsName: cephfs_oe
+      staticVolume: "true"
+      rootPath: {{ rook_external_root_path }}

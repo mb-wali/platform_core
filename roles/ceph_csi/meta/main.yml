@@ -1,3 +1,4 @@
+---
 galaxy_info:
   role_name: ceph_csi
   author: Mojib Wali

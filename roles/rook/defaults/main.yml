@@ -1,0 +1,51 @@
+---
+rook_csi_driver_helm_version: 1.0.5
+rook_helm_version: v1.20.7
+ceph_ingress_enabled: false
+ceph_dashboard_hostname: ceph-dashboard.example.com
+dashboard_prometheusEndpoint: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
+ceph_fs_storageclass_reclaimPolicy: Delete
+ceph_rbd_storageclass_reclaimPolicy: Delete
+ceph_object_storageclass_reclaimPolicy: Delete
+
+# nodes and its disks device names
+ceph_storage_nodes: {}
+# ceph_storage_nodes:
+#   - name: "cy-condor01"
+#     devices:
+#       - name: "sdb"
+
+#   - name: "cy-agent01-k3s"
+#     devices:
+#       - name: "sdb"
+
+#   - name: "cy-agent02-k3s"
+#     devices:
+#       - name: "sdb"
+
+#   - name: "cy-k8w03"
+#     devices:
+#       - name: "sdd"
+
+ceph_toolbox_enabled: false
+
+###############################
+##### external connnections
+################################
+rook_external_ceph_enabled: false
+rook_external_userID: fsinveniotest
+
+
+# The key must be the actual key from:
+## ceph-authtool /etc/ceph/client.fsinveniotest.keyring -p
+# Do not include the client. prefix in userID.
+rook_external_ceph_key: <KEY_WITHOUT_CLIENT_NAME>
+
+rook_external_ceph_monitors:
+  - "123.27.128.154:6789"
+  - "123.27.128.155:6789"
+  - "123.27.128.156:6789"
+
+rook_external_storage_size: 1Ti
+rook_external_root_path: /invenio/inveniotest
+rook_external_client_ns: inveniordm
