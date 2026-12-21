@@ -59,3 +59,25 @@ To enable external CephFS integration, set the following variable in your defaul
 ```yaml
 rook_external_ceph_enabled: true
 ```
+
+---
+
+## Orphaned Ceph RBD Images
+
+When using a Kubernetes StorageClass with the `Retain` reclaim policy, manually deleting a PersistentVolume (PV) and its associated PersistentVolumeClaim (PVC) does not automatically remove the underlying Ceph RBD image.
+
+Over time, this can leave unused RBD images in the Ceph storage pool, consuming valuable storage space.
+
+To identify potentially orphaned images and verify whether they are still referenced or in use, run the following audit script:
+
+[./ceph-orphan-check.sh](ceph-orphan-check.sh)
+
+The script:
+- Compares Ceph RBD images against Kubernetes PVs.
+- Checks Kubernetes VolumeAttachments.
+- Checks for active RBD watchers.
+- Checks for existing snapshots.
+- Identifies potential orphaned images.
+- Generates a separate list of deletion commands for manual review.
+
+**Note:** The script is read-only and does not delete any images. Always verify that an image is no longer needed before executing any deletion command.
