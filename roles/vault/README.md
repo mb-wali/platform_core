@@ -54,8 +54,6 @@ Once 3 keys are entered, Vault will become **unsealed**.
 
 Vault is now **unsealed and ready for use**.
 
----
-More docs on `ansible-roles/roles/helm_vault/README.md`
 
 ---
 
