@@ -11,8 +11,18 @@ server:
   # Options: OnDelete, RollingUpdate
   updateStrategyType: "{{ vault_update_strategy_type | default('RollingUpdate') }}"
 
+  # Enable HA mode
   ha:
-    enabled: false
+    enabled: {{ vault_ha }}
+    replicas: {{ vault_ha_replicas }}
+    raft:
+      enabled: {{ vault_ha }}
+      setNodeId: {{ vault_ha }}
+
+  dataStorage:
+    enabled: true
+    size: {{ vault_storage_size }}
+
   ingress:
     enabled: {{ vault_ingress_enabled | lower }}
     ingressClassName: {{ clusterIngressClassName }}
