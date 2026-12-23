@@ -54,7 +54,7 @@ grafana:
       enabled: true
       name: "Keycloak"
       allow_sign_up: true
-      client_id: "grafana"
+      client_id: "{{ grafana_oauth_client_id }}"
       scopes: "openid profile email"
       auth_url: "{{ grafana_oauth_realm_url }}/protocol/openid-connect/auth"
       token_url: "{{ grafana_oauth_realm_url }}/protocol/openid-connect/token"
