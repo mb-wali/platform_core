@@ -1,4 +1,11 @@
+---
 vault_helm_version: "0.31.0"
 vault_ingress_enabled: true
 vault_ingress_host: "vault.example.com"
 vault_update_strategy_type: "RollingUpdate"
+
+# HA
+## vault ha enable will also enable raft and setNodeId
+vault_ha: false
+vault_ha_replicas: 3
+vault_storage_size: 10Gi
