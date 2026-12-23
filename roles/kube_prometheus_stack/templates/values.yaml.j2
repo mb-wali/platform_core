@@ -8,8 +8,9 @@
 
 grafana:
   enabled: true
-  env:
-    GRAFANA_OIDC_CLIENT_SECRET: "{{ grafana_oauth_client_secret }}"
+
+  # from existing secret which has GRAFANA_OIDC_CLIENT_SECRET
+  envFromSecret: grafana-secrets
 
   deploymentStrategy:
     type: Recreate

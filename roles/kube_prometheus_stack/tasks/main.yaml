@@ -27,6 +27,29 @@
       - /tmp/prometheus-community/values.yaml
     state: present
 
+# Todo: move to a seperate file
+- name: Create Grafana ExternalSecret
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      metadata:
+        name: grafana-secrets
+        namespace: "{{ grafana_namespace }}"
+      spec:
+        refreshInterval: 1h
+        secretStoreRef:
+          name: vault-platform
+          kind: ClusterSecretStore
+        target:
+          name: grafana-secrets
+          creationPolicy: Owner
+          deletionPolicy: Retain
+        dataFrom:
+          - extract:
+              key: grafana
+
 - name: Wait for kube-prometheus-stack deployment to be ready
   kubernetes.core.k8s_info:
     api_version: apps/v1
