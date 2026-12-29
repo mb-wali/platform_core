@@ -10,7 +10,7 @@ grafana:
   enabled: true
 
   # from existing secret which has GRAFANA_OIDC_CLIENT_SECRET
-  envFromSecret: grafana-secrets
+  envFromSecret: {{ grafana_secret_name }}
 
   deploymentStrategy:
     type: Recreate

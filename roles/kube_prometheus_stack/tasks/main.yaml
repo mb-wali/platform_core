@@ -35,7 +35,7 @@
       apiVersion: external-secrets.io/v1
       kind: ExternalSecret
       metadata:
-        name: grafana-secrets
+        name: {{ grafana_secret_name }}
         namespace: "{{ grafana_namespace }}"
       spec:
         refreshInterval: 1h
@@ -43,7 +43,7 @@
           name: vault-platform
           kind: ClusterSecretStore
         target:
-          name: grafana-secrets
+          name: {{ grafana_secret_name }}
           creationPolicy: Owner
           deletionPolicy: Retain
         dataFrom:
