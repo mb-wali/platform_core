@@ -1,5 +1,4 @@
 ---
-
 - name: Configure external CephFS
   when: rook_external_ceph_enabled | default(false) | bool
   block:
@@ -31,4 +30,3 @@
       kubernetes.core.k8s:
         state: present
         template: external-cephfs-pvc.yaml.j2
-
