@@ -1,0 +1,10 @@
+apiVersion: csi.ceph.io/v1
+kind: CephConnection
+metadata:
+  name: external-ceph-connection
+  namespace: rook-ceph
+spec:
+  monitors:
+{% for monitor in rook_external_ceph_monitors %}
+    - "{{ monitor }}"
+{% endfor %}

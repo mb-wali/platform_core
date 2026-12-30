@@ -1,3 +1,4 @@
+---
 loki_helm_version: 17.3.4
 loki_namespace: monitoring
 loki_replicas: 1

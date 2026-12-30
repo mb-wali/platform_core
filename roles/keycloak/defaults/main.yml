@@ -1,3 +1,4 @@
+---
 keycloak_db_username: myuser
 keycloak_db_password: mypassword
 keycloak_db_host: db.example.com

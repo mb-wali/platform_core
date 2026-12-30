@@ -1,3 +1,4 @@
+---
 - name: Ensure Keycloak manifest directory exists
   ansible.builtin.file:
     path: /tmp/keycloak
